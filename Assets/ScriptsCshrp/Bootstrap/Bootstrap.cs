@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 /// <summary>
 /// 创建并初始化管理器，启动跨场景游戏流程。
@@ -35,6 +36,9 @@ public class Bootstrap : MonoBehaviour
 
     // _timeManager：保存并推进游戏时间的管理器。
     private TimeManager _timeManager;
+
+    // _itemManager：负责加载物品表，并按物品编号提供配置查询。
+    private ItemManager _itemManager;
 
     // ==================== Unity 生命周期 ====================
 
@@ -79,10 +83,11 @@ public class Bootstrap : MonoBehaviour
         _textManager = CreateManager<TextManager>("TextManager");
         _gameStateManager = CreateManager<GameStateManager>("GameStateManager");
         _timeManager = CreateManager<TimeManager>("TimeManager");
+        _itemManager = CreateManager<ItemManager>("ItemManager");
     }
 
     /// <summary>
-    /// 传入管理器依赖，完成事件订阅、文本加载和时钟权限接入。
+    /// 传入管理器依赖，完成事件订阅、配置加载和时钟初始化。
     /// </summary>
     private void InitializeManagers()
     {
@@ -100,6 +105,9 @@ public class Bootstrap : MonoBehaviour
 
         // 第五步：让时间管理器保存状态管理器引用。
         _timeManager.Initialize(_gameStateManager);
+
+        // 第六步：读取物品表，供游戏启动后按编号查询。
+        _itemManager.Initialize(_resourceManager);
     }
 
     // ==================== 对外接口 ====================
@@ -161,7 +169,7 @@ public class Bootstrap : MonoBehaviour
     // ==================== 核心逻辑 ====================
 
     /// <summary>
-    /// 显示初始界面，并执行方块和场景切换的启动测试。
+    /// 显示初始界面、请求进入农场并执行启动测试。
     /// </summary>
     private void StartGame()
     {
@@ -182,6 +190,9 @@ public class Bootstrap : MonoBehaviour
 
         // 第四步：发布农场场景加载请求。
         _eventManager.PublishString(GameEvents.LoadScene, GameScenes.FarmScene);
+
+        // 第五步：验证启动后能根据物品编号查到显示名称。
+        DeBugItemName();
     }
 
     // ==================== 事件响应 ====================
@@ -210,4 +221,24 @@ public class Bootstrap : MonoBehaviour
     }
 
     // ==================== 调试显示 ====================
+
+    /// <summary>
+    /// 验证物品编号、名称文本编号和显示名称的查询链路。
+    /// </summary>
+    private void DeBugItemName()
+    {
+        // item：用测试物品编号查到的配置。
+        if (!_itemManager.TryGetItem(1001, out ItemDefinition item))
+        {
+            Debug.LogWarning("找不到测试物品 1001。");
+            return;
+        }
+
+        // itemName：根据配置中的名称文本编号查到的显示名称。
+        string itemName = _textManager.GetText(item.NameTextID);
+        if (!string.IsNullOrEmpty(itemName))
+        {
+            Debug.Log($"物品 {item.ItemID} → TID {item.NameTextID} → {itemName}");
+        }
+    }
 }
