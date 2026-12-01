@@ -40,6 +40,9 @@ public class Bootstrap : MonoBehaviour
     // _itemManager：负责加载物品表，并按物品编号提供配置查询。
     private ItemManager _itemManager;
 
+    // _inventoryData：保存本次游戏中玩家背包里的物品数量。
+    private readonly InventoryData _inventoryData = new InventoryData();
+
     // ==================== Unity 生命周期 ====================
 
     /// <summary>
@@ -91,8 +94,14 @@ public class Bootstrap : MonoBehaviour
     /// </summary>
     private void InitializeManagers()
     {
-        // 第一步：让界面管理器保存依赖并订阅界面事件。
-        _uiManager.Initialize(_resourceManager, _eventManager, _gameStateManager, _timeManager, _textManager);
+        // 第一步：将依赖和共享背包交给界面管理器，并订阅界面事件。
+        _uiManager.Initialize(
+            _resourceManager,
+            _eventManager,
+            _gameStateManager,
+            _timeManager,
+            _textManager,
+            _inventoryData);
 
         // 第二步：让输入管理器保存事件发布入口。
         _inputManager.Initialize(_eventManager);
@@ -164,6 +173,15 @@ public class Bootstrap : MonoBehaviour
     public TimeManager GetTimeManager()
     {
         return _timeManager;
+    }
+
+    /// <summary>
+    /// 获取玩家的背包数据。
+    /// </summary>
+    /// <returns>本次游戏共用的背包数据。</returns>
+    public InventoryData GetInventoryData()
+    {
+        return _inventoryData;
     }
 
     // ==================== 核心逻辑 ====================

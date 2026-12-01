@@ -44,6 +44,9 @@ public class UIManager : MonoBehaviour
     // _textManager：按编号提供文本，供时钟界面查询日期模板。
     private TextManager _textManager;
 
+    // _inventoryData：玩家的共享背包，用于打开界面时读取物品数量。
+    private InventoryData _inventoryData;
+
     // ==================== Unity 生命周期 ====================
 
     /// <summary>
@@ -80,19 +83,22 @@ public class UIManager : MonoBehaviour
     /// <param name="gameStateManager">用于更新玩家操作和游戏时间推进权限的状态管理器。</param>
     /// <param name="timeManager">用于查询游戏时间的管理器。</param>
     /// <param name="textManager">用于按编号查询文本的管理器。</param>
+    /// <param name="inventoryData">用于读取玩家物品数量的共享背包。</param>
     public void Initialize(
         ResourceManager resourceManager,
         EventManager eventManager,
         GameStateManager gameStateManager,
         TimeManager timeManager,
-        TextManager textManager)
+        TextManager textManager,
+        InventoryData inventoryData)
     {
-        // 第一步：保存各管理器引用。
+        // 第一步：保存各管理器和共享背包的引用。
         _resourceManager = resourceManager;
         _eventManager = eventManager;
         _gameStateManager = gameStateManager;
         _timeManager = timeManager;
         _textManager = textManager;
+        _inventoryData = inventoryData;
 
         Debug.Log("UIManager 已经接收到 ResourceManager");
 
@@ -108,7 +114,7 @@ public class UIManager : MonoBehaviour
     // ---------- 背包界面 ----------
 
     /// <summary>
-    /// 创建或复用并显示背包界面。
+    /// 创建或复用背包界面，刷新物品数量后显示。
     /// </summary>
     public void OpenInventory()
     {
@@ -118,7 +124,18 @@ public class UIManager : MonoBehaviour
             _inventoryUI = CreateUI<InventoryUI>("UI/InventoryUI");
         }
 
-        // 第二步：通过统一入口显示背包。
+        // 创建失败时结束本次打开。
+        if (_inventoryUI == null)
+        {
+            return;
+        }
+
+        // 第二步：读取背包数据并更新文字。
+        // itemCount：背包里小青菜种子的当前数量。
+        int itemCount = _inventoryData.GetItemCount(1001);
+        _inventoryUI.SetItemCountText(itemCount);
+
+        // 第三步：通过统一入口显示背包。
         ShowUI(_inventoryUI);
     }
 

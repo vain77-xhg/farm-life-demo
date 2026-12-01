@@ -116,6 +116,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5581f12fed3ad164f921ef9363722dea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _canPlayerControl: 0
+  _itemCountText: {fileID: 7714350145044263151}
 --- !u!1 &5536238612015442334
 GameObject:
   m_ObjectHideFlags: 0
@@ -129,7 +131,7 @@ GameObject:
   - component: {fileID: 7714350145044263151}
   m_Layer: 5
   m_HasEditorInfo: 1
-  m_Name: Text (TMP)
+  m_Name: ItemCountText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -182,7 +184,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u80CC\u5305\u8BBE\u7F6E\u519C\u573A\u4F60\u597D\u4E16\u754C"
+  m_text: 0
   m_enableAdvanceTextProcess: 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 82c41025e906a9c48a8a9afa48499159, type: 2}
